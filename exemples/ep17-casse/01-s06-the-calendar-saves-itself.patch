@@ -1,0 +1,24 @@
+diff --git a/projet/src/Booking/Domain/BookingCalendar.php b/projet/src/Booking/Domain/BookingCalendar.php
+index 42cc60d..1ca6bc0 100644
+--- a/projet/src/Booking/Domain/BookingCalendar.php
++++ b/projet/src/Booking/Domain/BookingCalendar.php
+@@ -4,6 +4,7 @@ declare(strict_types=1);
+ 
+ namespace App\Booking\Domain;
+ 
++use App\Booking\Infrastructure\InMemoryBookingCalendars;
+ use App\Shared\Domain\ListingId;
+ use App\Shared\Domain\RecordsEvents;
+ 
+@@ -27,6 +28,11 @@ final class BookingCalendar
+         return new self($listingId);
+     }
+ 
++    public function saveTo(InMemoryBookingCalendars $calendars): void
++    {
++        $calendars->save($this);
++    }
++
+     public function book(BookingId $id, Slot $slot, \DateTimeImmutable $now): void
+     {
+         if (isset($this->bookings[$id->toString()])) {
