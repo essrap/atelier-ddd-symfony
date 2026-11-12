@@ -31,6 +31,21 @@ final readonly class Money
         return new self($this->minorAmount + $other->minorAmount, $this->currency);
     }
 
+    public function subtract(self $other): self
+    {
+        $this->assertSameCurrency($other);
+
+        return self::of($this->minorAmount - $other->minorAmount, $this->currency);
+    }
+
+    /**
+     * A share of this amount, rounded to the nearest minor unit, half up: 20 % of 9.99 is 2.00.
+     */
+    public function percent(int $percent): self
+    {
+        return self::of(intdiv($this->minorAmount * $percent + 50, 100), $this->currency);
+    }
+
     public function multiply(int $factor): self
     {
         return self::of($this->minorAmount * $factor, $this->currency);

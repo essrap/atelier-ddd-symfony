@@ -24,6 +24,14 @@ final class SlotTest extends TestCase
         $this->slot('14:00', '14:00');
     }
 
+    public function testChargesADayForEachStartedDay(): void
+    {
+        self::assertSame(1, $this->between('2026-12-07 10:00:00', '2026-12-07 10:00:01')->days());
+        self::assertSame(1, $this->between('2026-12-07 10:00:00', '2026-12-08 10:00:00')->days());
+        self::assertSame(2, $this->between('2026-12-07 10:00:00', '2026-12-08 10:00:01')->days());
+        self::assertSame(7, $this->between('2026-12-07 10:00:00', '2026-12-14 10:00:00')->days());
+    }
+
     public function testOverlapsASlotThatStartsBeforeItEnds(): void
     {
         self::assertTrue($this->slot('10:00', '14:00')->overlaps($this->slot('13:00', '18:00')));
@@ -47,5 +55,10 @@ final class SlotTest extends TestCase
             new \DateTimeImmutable('2026-11-07 ' . $start),
             new \DateTimeImmutable('2026-11-07 ' . $end),
         );
+    }
+
+    private function between(string $start, string $end): Slot
+    {
+        return Slot::between(new \DateTimeImmutable($start), new \DateTimeImmutable($end));
     }
 }

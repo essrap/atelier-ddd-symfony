@@ -24,6 +24,14 @@ final readonly class Slot
         return new self($start, $end);
     }
 
+    /**
+     * The days charged for this slot: a started day is due, so 24 h and 1 second make two days.
+     */
+    public function days(): int
+    {
+        return (int) ceil(($this->end->getTimestamp() - $this->start->getTimestamp()) / 86400);
+    }
+
     public function overlaps(self $other): bool
     {
         return $this->start < $other->end && $other->start < $this->end;
