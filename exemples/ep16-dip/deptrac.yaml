@@ -1,0 +1,17 @@
+# Architecture rules. Episode 16: the refund service leans on the infrastructure.
+deptrac:
+  paths:
+    - ./infra
+    - ./before
+  layers:
+    - name: Infra
+      collectors:
+        - type: directory
+          value: infra/.*
+    - name: Before
+      collectors:
+        - type: directory
+          value: before/.*
+  ruleset:
+    Infra: ~
+    Before: [Infra]

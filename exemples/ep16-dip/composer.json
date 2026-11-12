@@ -1,0 +1,38 @@
+{
+    "name": "essrap/example-ep16-dip",
+    "description": "Episode 16 example: a refund service tied to its database and provider, then inverted behind ports",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.5"
+    },
+    "require-dev": {
+        "deptrac/deptrac": "^4.7.2",
+        "friendsofphp/php-cs-fixer": "^3.95.27",
+        "infection/infection": "^0.35.8",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan": "^2.3.1",
+        "phpstan/phpstan-phpunit": "^2.1",
+        "phpstan/phpstan-strict-rules": "^2.1",
+        "phpunit/phpunit": "^13.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Example\\Ep16Dip\\Infra\\": "infra/",
+            "Example\\Ep16Dip\\Before\\": "before/",
+            "Example\\Ep16Dip\\After\\": "after/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Example\\Ep16Dip\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "phpstan/extension-installer": true,
+            "infection/extension-installer": true
+        }
+    }
+}
