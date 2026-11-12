@@ -2,7 +2,7 @@
 # Episode 3: a bounded context may only use itself and the shared kernel (docs/context-map.md).
 # It keeps the rule of episode 1: no context depends on Symfony or Doctrine, except Review,
 # a plain CRUD on purpose (episode 11, ADR 0008).
-# The full layer rules (domain, application, infrastructure) come in episode 17.
+# Episode 17: every context also has three tiers, domain, application, infrastructure (ADR 0011).
 deptrac:
   paths:
     - ./src
@@ -48,20 +48,42 @@ deptrac:
       collectors:
         - type: directory
           value: src/Shared/Domain/.*
+    # Episode 17: the three layers of every context (hexagonal architecture, ADR 0011).
+    - name: Domain
+      collectors:
+        - type: directory
+          value: src/[^/]+/Domain/.*
+    - name: Application
+      collectors:
+        - type: directory
+          value: src/[^/]+/Application/.*
+    - name: Infrastructure
+      collectors:
+        - type: directory
+          value: src/[^/]+/Infrastructure/.*
     # Episode 10: the simulated payment provider, a third party only Payment may talk to.
     - name: PaymentProvider
       collectors:
         - type: classNameRegex
           value: '#^Simulator\\PaymentGateway\\#'
   ruleset:
-    # A context may only use itself and the shared kernel; Payment also talks to the payment provider.
-    Listing: [SharedKernel]
-    Booking: [SharedKernel]
-    Rental: [SharedKernel]
-    Payment: [SharedKernel, PaymentProvider]
-    Dispute: [SharedKernel]
-    # Episode 11: Review is a generic subdomain written as a plain CRUD, framework included.
+    # Every class has two layers: its context and its tier. Both rules must allow a dependency,
+    # and with two layers per class, Deptrac no longer assumes a layer may use itself: each rule names itself.
+    # By context (episode 3): a context may only use itself and the shared kernel.
+    # Since episode 17 it may also use the framework, the database and third parties,
+    # but its tier decides where: the infrastructure only.
+    Listing: [Listing, SharedKernel, Domain, Application, Infrastructure, Symfony, Doctrine]
+    Booking: [Booking, SharedKernel, Domain, Application, Infrastructure, Symfony, Doctrine]
+    Rental: [Rental, SharedKernel, Domain, Application, Infrastructure, Symfony, Doctrine]
+    Payment: [Payment, SharedKernel, Domain, Application, Infrastructure, Symfony, Doctrine, PaymentProvider]
+    Dispute: [Dispute, SharedKernel, Domain, Application, Infrastructure, Symfony, Doctrine]
+    Identity: [Identity, SharedKernel, Domain, Application, Infrastructure, Symfony, Doctrine]
+    # Episode 11: Review is a generic subdomain written as a plain CRUD, framework included, without tiers.
     Review: [SharedKernel, Doctrine, Symfony]
-    Identity: [SharedKernel]
-    SharedKernel: ~
+    SharedKernel: [SharedKernel, Domain]
     PaymentProvider: ~
+    # By tier (episode 17, ADR 0011): the domain uses nothing but other domain code;
+    # the application adds the domain; only the infrastructure touches the outside world.
+    Domain: [Domain, Listing, Booking, Rental, Payment, Dispute, Identity, SharedKernel]
+    Application: [Application, Domain, Listing, Booking, Rental, Payment, Dispute, Identity, SharedKernel]
+    Infrastructure: [Infrastructure, Domain, Application, Listing, Booking, Rental, Payment, Dispute, Identity, SharedKernel, Symfony, Doctrine, PaymentProvider]
