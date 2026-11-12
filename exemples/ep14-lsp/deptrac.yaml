@@ -1,0 +1,11 @@
+# Architecture rules. Episode 14: the example depends on nothing but PHP.
+deptrac:
+  paths:
+    - ./src
+  layers:
+    - name: Example
+      collectors:
+        - type: directory
+          value: src/.*
+  ruleset:
+    Example: ~
