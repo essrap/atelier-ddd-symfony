@@ -1,0 +1,13 @@
+diff --git a/projet/src/Booking/Domain/Pricing/LongRentalDiscount.php b/projet/src/Booking/Domain/Pricing/LongRentalDiscount.php
+index 24a26e1..4ab1be6 100644
+--- a/projet/src/Booking/Domain/Pricing/LongRentalDiscount.php
++++ b/projet/src/Booking/Domain/Pricing/LongRentalDiscount.php
+@@ -17,7 +17,7 @@ final readonly class LongRentalDiscount implements PriceAdjustment
+ 
+     public function adjust(Money $price, Slot $slot, Money $dailyPrice): Money
+     {
+-        if ($slot->days() < self::FROM_DAYS) {
++        if ($slot->days() <= self::FROM_DAYS) {
+             return $price;
+         }
+ 
