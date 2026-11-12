@@ -1,6 +1,6 @@
 {
     "name": "essrap/example-ep12-srp",
-    "description": "Episode 12 example: a booking controller that does everything, before the split",
+    "description": "Episode 12 example: a booking controller that does everything, then the same behaviour split by reason to change",
     "type": "project",
     "license": "MIT",
     "require": {
@@ -20,6 +20,7 @@
     "autoload": {
         "psr-4": {
             "Example\\Ep12Srp\\Before\\": "before/",
+            "Example\\Ep12Srp\\After\\": "after/",
             "Example\\Ep12Srp\\Mail\\": "mail/"
         }
     },

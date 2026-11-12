@@ -1,13 +1,18 @@
-# Architecture rules. Episode 12: the original controller, before the split.
+# Architecture rules. Episode 12: the split version may not lean on the controller it replaces.
 deptrac:
   paths:
     - ./before
+    - ./after
     - ./mail
   layers:
     - name: Before
       collectors:
         - type: directory
           value: before/.*
+    - name: After
+      collectors:
+        - type: directory
+          value: after/.*
     - name: Mail
       collectors:
         - type: directory
@@ -18,4 +23,5 @@ deptrac:
           value: '#^Symfony\\Component\\HttpFoundation\\#'
   ruleset:
     Before: [Mail, HttpFoundation]
+    After: [Mail, HttpFoundation]
     Mail: ~

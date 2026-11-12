@@ -17,6 +17,7 @@
     <source>
         <include>
             <directory>before</directory>
+            <directory>after</directory>
         </include>
     </source>
 </phpunit>
