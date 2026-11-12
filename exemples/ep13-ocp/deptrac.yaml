@@ -1,0 +1,11 @@
+# Architecture rules. Episode 13: the pricing switch depends on nothing but PHP.
+deptrac:
+  paths:
+    - ./before
+  layers:
+    - name: Before
+      collectors:
+        - type: directory
+          value: before/.*
+  ruleset:
+    Before: ~
