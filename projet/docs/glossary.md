@@ -24,6 +24,8 @@ Le code est en anglais, les vidéos en français : ce glossaire fait foi dans le
 | `Pickup` / `Return` | Retrait / Restitution | Handing the equipment over at the start / back at the end, confirmed by a code | — |
 | `Rental` | Location | Actual period between pickup and return | — |
 | `Deposit` | Caution | Amount held until the equipment is returned without dispute | — |
+| Port | Port | An interface declared by the domain or a use case, in its own words, for what it needs from outside: `BookingCalendars`, `Listings`, `DepositHolder`, `DomainEventPublisher` (ADR 0010) | — |
+| Adapter | Adaptateur | The class that implements a port with a given technology, in an `Infrastructure` folder: `InMemoryBookingCalendars`, `GatewayDepositHolder`; bound to its port in `config/services.yaml` | — |
 | `Money` | Montant | Amount in minor units (cents) with its currency: 4.92 EUR is 492 | — |
 | `Commission` | Commission | Share of the paid price kept by the platform; computed by `CommissionCalculator` | — |
 | `CommissionCalculator` | Calcul de la commission | Domain service that computes the `Commission` due on a payment: 10 % of the paid amount, rounded to the nearest cent, at least 1.00 of the same currency; a payment of 1.00 or less is refused | — |
