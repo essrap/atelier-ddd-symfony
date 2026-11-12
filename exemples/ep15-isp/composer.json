@@ -1,0 +1,38 @@
+{
+    "name": "essrap/example-ep15-isp",
+    "description": "Episode 15 example: a fifteen-method repository, then one small interface per client role",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.5"
+    },
+    "require-dev": {
+        "deptrac/deptrac": "^4.7.2",
+        "friendsofphp/php-cs-fixer": "^3.95.27",
+        "infection/infection": "^0.35.8",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan": "^2.3.1",
+        "phpstan/phpstan-phpunit": "^2.1",
+        "phpstan/phpstan-strict-rules": "^2.1",
+        "phpunit/phpunit": "^13.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Example\\Ep15Isp\\Model\\": "model/",
+            "Example\\Ep15Isp\\Before\\": "before/",
+            "Example\\Ep15Isp\\After\\": "after/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Example\\Ep15Isp\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "phpstan/extension-installer": true,
+            "infection/extension-installer": true
+        }
+    }
+}

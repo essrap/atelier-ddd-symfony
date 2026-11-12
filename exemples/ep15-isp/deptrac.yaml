@@ -1,0 +1,17 @@
+# Architecture rules. Episode 15: the clients and the fat interface lean on the model only.
+deptrac:
+  paths:
+    - ./model
+    - ./before
+  layers:
+    - name: Model
+      collectors:
+        - type: directory
+          value: model/.*
+    - name: Before
+      collectors:
+        - type: directory
+          value: before/.*
+  ruleset:
+    Model: ~
+    Before: [Model]
