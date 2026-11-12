@@ -1,0 +1,13 @@
+diff --git a/exemples/ep12-srp/after/BookingRequestValidator.php b/exemples/ep12-srp/after/BookingRequestValidator.php
+index 08de249..4e2b144 100644
+--- a/exemples/ep12-srp/after/BookingRequestValidator.php
++++ b/exemples/ep12-srp/after/BookingRequestValidator.php
+@@ -63,7 +63,7 @@ final class BookingRequestValidator
+         if ($end <= $start) {
+             throw InvalidBookingRequest::withErrors(['end' => 'The end date must come after the start date.']);
+         }
+-        if ($start->diff($end)->days > self::MAX_DAYS) {
++        if ($start->diff($end)->days >= self::MAX_DAYS) {
+             throw InvalidBookingRequest::withErrors(['end' => 'A rental lasts 30 days at most.']);
+         }
+ 
