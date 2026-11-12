@@ -1,0 +1,50 @@
+diff --git a/projet/config/services.yaml b/projet/config/services.yaml
+index c3ba7ce..1d56c94 100644
+--- a/projet/config/services.yaml
++++ b/projet/config/services.yaml
+@@ -21,7 +21,6 @@ services:
+ 
+     # Episode 16: each port of a domain is bound to its adapter here, explicitly (ADR 0010).
+     # Autowiring guesses only while an interface has a single implementation; these lines say it.
+-    App\Booking\Domain\BookingCalendars: '@App\Booking\Infrastructure\InMemoryBookingCalendars'
+     App\Listing\Domain\Listings: '@App\Listing\Infrastructure\InMemoryListings'
+     App\Payment\Domain\DepositHolder: '@App\Payment\Infrastructure\GatewayDepositHolder'
+     App\Shared\Domain\DomainEventPublisher: '@App\Shared\Infrastructure\InMemoryDomainEventPublisher'
+diff --git a/projet/src/Booking/Infrastructure/TracingBookingCalendars.php b/projet/src/Booking/Infrastructure/TracingBookingCalendars.php
+new file mode 100644
+index 0000000..88280ba
+--- /dev/null
++++ b/projet/src/Booking/Infrastructure/TracingBookingCalendars.php
+@@ -0,0 +1,32 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Booking\Infrastructure;
++
++use App\Booking\Domain\BookingCalendar;
++use App\Booking\Domain\BookingCalendars;
++use App\Shared\Domain\ListingId;
++
++/**
++ * A second implementation: counts the calls, then hands them over.
++ */
++final class TracingBookingCalendars implements BookingCalendars
++{
++    public int $calls = 0;
++
++    public function __construct(private readonly InMemoryBookingCalendars $inner) {}
++
++    public function get(ListingId $listingId): BookingCalendar
++    {
++        ++$this->calls;
++
++        return $this->inner->get($listingId);
++    }
++
++    public function save(BookingCalendar $calendar): void
++    {
++        ++$this->calls;
++        $this->inner->save($calendar);
++    }
++}
