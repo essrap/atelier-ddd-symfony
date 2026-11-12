@@ -19,5 +19,12 @@ services:
     App\:
         resource: '../src/'
 
-    # add more service definitions when explicit configuration is needed
-    # please note that last definitions always *replace* previous ones
+    # Episode 16: each port of a domain is bound to its adapter here, explicitly (ADR 0010).
+    # Autowiring guesses only while an interface has a single implementation; these lines say it.
+    App\Booking\Domain\BookingCalendars: '@App\Booking\Infrastructure\InMemoryBookingCalendars'
+    App\Listing\Domain\Listings: '@App\Listing\Infrastructure\InMemoryListings'
+    App\Payment\Domain\DepositHolder: '@App\Payment\Infrastructure\GatewayDepositHolder'
+    App\Shared\Domain\DomainEventPublisher: '@App\Shared\Infrastructure\InMemoryDomainEventPublisher'
+
+    # The simulated payment provider (episode 10): outside src/, so declared by hand.
+    Simulator\PaymentGateway\Gateway: ~

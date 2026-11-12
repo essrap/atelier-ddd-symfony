@@ -1,0 +1,15 @@
+# Test environment only. Nothing calls the use cases and the adapters yet (no controller before
+# episode 17), so the container would remove them. Public here, ContainerWiringTest can build them.
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: true
+
+    App\Booking\Application\:
+        resource: '../src/Booking/Application/'
+
+    App\Payment\Infrastructure\:
+        resource: '../src/Payment/Infrastructure/'
+
+    Simulator\PaymentGateway\Gateway: ~
