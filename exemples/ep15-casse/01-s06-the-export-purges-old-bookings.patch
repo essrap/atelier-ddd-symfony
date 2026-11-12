@@ -1,0 +1,15 @@
+diff --git a/exemples/ep15-isp/after/MonthlyExport.php b/exemples/ep15-isp/after/MonthlyExport.php
+index 7c5ae20..658f63f 100644
+--- a/exemples/ep15-isp/after/MonthlyExport.php
++++ b/exemples/ep15-isp/after/MonthlyExport.php
+@@ -12,6 +12,9 @@ final readonly class MonthlyExport
+     {
+         $from = new \DateTimeImmutable(\sprintf('%04d-%02d-01', $year, $month));
+ 
+-        return $this->bookings->exportCsv($from, $from->modify('first day of next month'));
++        $csv = $this->bookings->exportCsv($from, $from->modify('first day of next month'));
++        $this->bookings->purgeOlderThan($from);
++
++        return $csv;
+     }
+ }
