@@ -1,0 +1,21 @@
+# Architecture rules. Episode 12: the original controller, before the split.
+deptrac:
+  paths:
+    - ./before
+    - ./mail
+  layers:
+    - name: Before
+      collectors:
+        - type: directory
+          value: before/.*
+    - name: Mail
+      collectors:
+        - type: directory
+          value: mail/.*
+    - name: HttpFoundation
+      collectors:
+        - type: classNameRegex
+          value: '#^Symfony\\Component\\HttpFoundation\\#'
+  ruleset:
+    Before: [Mail, HttpFoundation]
+    Mail: ~
