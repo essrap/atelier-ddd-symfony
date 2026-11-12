@@ -1,8 +1,9 @@
-# Architecture rules. Episode 15: the clients and the fat interface lean on the model only.
+# Architecture rules. Episode 15: the split version never leans on the fat interface.
 deptrac:
   paths:
     - ./model
     - ./before
+    - ./after
   layers:
     - name: Model
       collectors:
@@ -12,6 +13,11 @@ deptrac:
       collectors:
         - type: directory
           value: before/.*
+    - name: After
+      collectors:
+        - type: directory
+          value: after/.*
   ruleset:
     Model: ~
     Before: [Model]
+    After: [Model]

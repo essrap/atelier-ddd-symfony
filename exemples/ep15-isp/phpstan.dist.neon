@@ -3,4 +3,5 @@ parameters:
     paths:
         - model/
         - before/
+        - after/
         - tests/
