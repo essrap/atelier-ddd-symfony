@@ -17,6 +17,8 @@ Le code est en anglais, les vidéos en français : ce glossaire fait foi dans le
 | `Booking` | Réservation | A renter's commitment on a slot of a listing | `Reservation` |
 | `BookingCalendar` | Calendrier de réservations | The bookings of one listing; aggregate root that refuses any booking overlapping another one | — |
 | `BookingCalendars` | Dépôt des calendriers | Repository of the booking calendars, one per listing; a booking is never found or saved on its own | — |
+| `BookingPrice` | Prix de la réservation | The price of a booking: the daily price for each started day, then every `PriceAdjustment` in the order given (ADR 0009) | — |
+| `PriceAdjustment` | Règle de prix | A pricing rule that adjusts the price of a slot, such as the weekend surcharge (+20 % per Saturday or Sunday) or the long rental discount (-10 % from 7 days) | `PricingStrategy` |
 | `SlotBooked` | Créneau réservé | Event: a slot of a listing has been booked | — |
 | `BookingCancelled` | Réservation annulée | Event: a booking has been cancelled, its slot is free again | — |
 | `Pickup` / `Return` | Retrait / Restitution | Handing the equipment over at the start / back at the end, confirmed by a code | — |
