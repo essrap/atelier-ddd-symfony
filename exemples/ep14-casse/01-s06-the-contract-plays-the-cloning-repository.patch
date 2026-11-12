@@ -1,0 +1,22 @@
+diff --git a/exemples/ep14-lsp/tests/CloningBookingCalendarsContractTest.php b/exemples/ep14-lsp/tests/CloningBookingCalendarsContractTest.php
+new file mode 100644
+index 0000000..f255ea9
+--- /dev/null
++++ b/exemples/ep14-lsp/tests/CloningBookingCalendarsContractTest.php
+@@ -0,0 +1,16 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Example\Ep14Lsp\Tests;
++
++use Example\Ep14Lsp\BookingCalendars;
++use Example\Ep14Lsp\CloningBookingCalendars;
++
++final class CloningBookingCalendarsContractTest extends BookingCalendarsContract
++{
++    protected function calendars(): BookingCalendars
++    {
++        return new CloningBookingCalendars();
++    }
++}

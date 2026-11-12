@@ -12,6 +12,7 @@ An aggregate object lives in memory for one request only. To book a slot, the ne
 - One repository per aggregate, never per entity or per table: `Listings` for `Listing`, `BookingCalendars` for `BookingCalendar`. A `Booking` has no repository: it is found and saved with its calendar.
 - The repository is an interface in the domain of its context, named as a plural, with two methods only: `get(id)` returns a whole aggregate, `save(aggregate)` stores it. Anything else waits for a named need.
 - `get` throws a dedicated exception when nothing was saved under this identity (`ListingNotFound`, `BookingCalendarNotFound`), never returns `null`.
+- The promise of a repository is written once, as a contract test suite in `tests/Contract/` (`BookingCalendarsContract`, `ListingsContract`, since episode 14). Every implementation passes it: its test extends the contract and only says how to build the repository. The contract checks what signatures cannot: what `get` gives back after `save`, and that nothing (a new booking, a cancellation, a change after saving) is kept until it is saved.
 - Saving is explicit (persistence-oriented style): the caller finds the aggregate, changes it, saves it, then publishes the events it releases.
 - The first implementation is in memory, in the `Infrastructure` folder of the context. By choice, it stores and returns deep copies (`serialize`/`unserialize`), so that, like a database from one request to the next, it keeps only what was saved. It never keeps the events of the aggregate. The serialized string never leaves the repository, so `unserialize` needs no `allowed_classes`.
 
@@ -24,6 +25,6 @@ An aggregate object lives in memory for one request only. To book a slot, the ne
 
 ## Consequences
 
-- An aggregate can be found and saved without a database; the in-memory versions have their own tests.
+- An aggregate can be found and saved without a database; the in-memory versions are tested by the contract.
 - Nothing calls the repositories outside their tests yet: the application service will (episode 9).
-- The Doctrine version will implement the same interfaces (episode 18); both versions will share one contract test suite (episode 14). Symfony binds an interface to its only implementation automatically: once there are two, the binding must be declared.
+- The Doctrine version will implement the same interfaces (episode 18); and pass the same contract test suite. Symfony binds an interface to its only implementation automatically: once there are two, the binding must be declared.
