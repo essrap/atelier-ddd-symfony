@@ -1,0 +1,15 @@
+diff --git a/projet/src/Booking/Infrastructure/Doctrine/DoctrineBookingCalendars.php b/projet/src/Booking/Infrastructure/Doctrine/DoctrineBookingCalendars.php
+index 2f8eb8a..896c5d7 100644
+--- a/projet/src/Booking/Infrastructure/Doctrine/DoctrineBookingCalendars.php
++++ b/projet/src/Booking/Infrastructure/Doctrine/DoctrineBookingCalendars.php
+@@ -101,8 +101,8 @@ final readonly class DoctrineBookingCalendars implements BookingCalendars
+     {
+         $id = $calendar->listingId->toString();
+         $changed = $this->entityManager->getConnection()->executeStatement(
+-            'UPDATE booking_calendar SET version = version + 1 WHERE listing_id = ? AND version = ?',
+-            [$id, $readAt],
++            'UPDATE booking_calendar SET version = version + 1 WHERE listing_id = ?',
++            [$id],
+         );
+         if (1 !== $changed) {
+             throw BookingCalendarChanged::forListing($calendar->listingId);
