@@ -1,0 +1,13 @@
+diff --git a/projet/src/Listing/Infrastructure/Doctrine/DoctrineAvailableListingsFinder.php b/projet/src/Listing/Infrastructure/Doctrine/DoctrineAvailableListingsFinder.php
+index 297e9d5..5a0a71c 100644
+--- a/projet/src/Listing/Infrastructure/Doctrine/DoctrineAvailableListingsFinder.php
++++ b/projet/src/Listing/Infrastructure/Doctrine/DoctrineAvailableListingsFinder.php
+@@ -31,7 +31,7 @@ final readonly class DoctrineAvailableListingsFinder implements AvailableListing
+               WHERE b.listing_id = l.id
+                 AND b.status <> 'cancelled'
+                 AND b.starts_at < :end
+-                AND b.ends_at > :start
++                AND b.ends_at >= :start
+           )
+         ORDER BY l.daily_price_minor_amount, l.title
+         SQL;
