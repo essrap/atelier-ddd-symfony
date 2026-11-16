@@ -59,6 +59,19 @@ final class ContainerWiringTest extends KernelTestCase
         self::assertNotSame([], $commands);
     }
 
+    public function testEveryQueryHandlerIsOnTheQueryBus(): void
+    {
+        $debug = new CommandTester(new Application(self::bootKernel())->find('debug:messenger'));
+        $debug->execute(['bus' => 'query.bus']);
+        $handled = $debug->getDisplay();
+
+        $queries = $this->queriesWithAHandler();
+        foreach ($queries as $query) {
+            self::assertStringContainsString($query, $handled, \sprintf('%s has no handler on the query bus.', $query));
+        }
+        self::assertNotSame([], $queries);
+    }
+
     /**
      * Every class of the Application/Command folders that is not a handler.
      *
@@ -76,5 +89,22 @@ final class ContainerWiringTest extends KernelTestCase
         }
 
         return $commands;
+    }
+
+    /**
+     * A query folder also holds answers and read ports: the queries are the classes that have a handler next to them.
+     *
+     * @return list<string>
+     */
+    private function queriesWithAHandler(): array
+    {
+        $files = glob(\dirname(__DIR__, 3) . '/src/*/Application/Query/*Handler.php');
+        $queries = [];
+        foreach (false === $files ? [] : $files as $file) {
+            $context = basename(\dirname($file, 3));
+            $queries[] = \sprintf('App\\%s\\Application\\Query\\%s', $context, basename($file, 'Handler.php'));
+        }
+
+        return $queries;
     }
 }
