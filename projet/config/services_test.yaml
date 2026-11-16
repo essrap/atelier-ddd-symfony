@@ -1,14 +1,11 @@
-# Test environment only. Since episode 17 a controller calls BookSlot, but nothing calls
-# OpenBookingCalendarHandler (a command handler since episode 21) or the payment adapters yet, so the container would remove them.
+# Test environment only. Nothing calls the payment adapters yet, so the container would remove them.
+# Since episode 22 the tests send commands through the CommandBus, like the application.
 # Public here, the tests can build them.
 services:
     _defaults:
         autowire: true
         autoconfigure: true
         public: true
-
-    App\Booking\Application\Command\:
-        resource: '../src/Booking/Application/Command/*Handler.php'
 
     App\Payment\Infrastructure\:
         resource: '../src/Payment/Infrastructure/'
