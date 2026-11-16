@@ -6,6 +6,7 @@ namespace App\Booking\Infrastructure\Doctrine;
 
 use App\Booking\Domain\Booking;
 use App\Booking\Domain\BookingCalendar;
+use App\Booking\Domain\BookingCalendarAlreadyOpen;
 use App\Booking\Domain\BookingCalendarChanged;
 use App\Booking\Domain\BookingCalendarNotFound;
 use App\Booking\Domain\BookingCalendars;
@@ -13,6 +14,7 @@ use App\Booking\Domain\BookingId;
 use App\Booking\Domain\BookingStatus;
 use App\Booking\Domain\Slot;
 use App\Shared\Domain\ListingId;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\VarExporter\Instantiator;
 
@@ -67,6 +69,10 @@ final readonly class DoctrineBookingCalendars implements BookingCalendars
             $this->copyBookings($calendar, $record);
             $this->entityManager->flush();
             $connection->commit();
+        } catch (UniqueConstraintViolationException) {
+            $connection->rollBack();
+
+            throw BookingCalendarAlreadyOpen::forListing($calendar->listingId);
         } catch (\Throwable $failure) {
             $connection->rollBack();
 

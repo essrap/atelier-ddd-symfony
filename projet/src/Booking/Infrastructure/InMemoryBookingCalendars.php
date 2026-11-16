@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Booking\Infrastructure;
 
 use App\Booking\Domain\BookingCalendar;
+use App\Booking\Domain\BookingCalendarAlreadyOpen;
 use App\Booking\Domain\BookingCalendarChanged;
 use App\Booking\Domain\BookingCalendarNotFound;
 use App\Booking\Domain\BookingCalendars;
@@ -45,6 +46,9 @@ final class InMemoryBookingCalendars implements BookingCalendars
     {
         $id = $calendar->listingId->toString();
         $readAt = $this->readAt[$calendar] ?? null;
+        if (null === $readAt && isset($this->calendars[$id])) {
+            throw BookingCalendarAlreadyOpen::forListing($calendar->listingId);
+        }
         if (null !== $readAt && $readAt !== $this->versions[$id]) {
             throw BookingCalendarChanged::forListing($calendar->listingId);
         }

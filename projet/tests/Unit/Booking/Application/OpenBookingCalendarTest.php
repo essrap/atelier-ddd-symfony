@@ -51,6 +51,23 @@ final class OpenBookingCalendarTest extends TestCase
         $calendar->book($this->booking(self::ANOTHER_RENTER), $this->saturday(), $this->now());
     }
 
+    public function testAnOpeningAtTheSameTimeKeepsTheOtherOne(): void
+    {
+        $calendars = new InMemoryBookingCalendars();
+        $open = new OpenBookingCalendar(new BookingCalendarsOpenedMeanwhile(
+            $calendars,
+            $this->booking(self::MALIK),
+            $this->saturday(),
+            $this->now(),
+        ));
+
+        $open($this->trailer());
+
+        $this->expectExceptionObject(BookingRuleBroken::slotTaken());
+
+        $calendars->get($this->trailer())->book($this->booking(self::ANOTHER_RENTER), $this->saturday(), $this->now());
+    }
+
     private function trailer(): ListingId
     {
         return ListingId::fromString(self::TRAILER);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Contract\Booking;
 
 use App\Booking\Domain\BookingCalendar;
+use App\Booking\Domain\BookingCalendarAlreadyOpen;
 use App\Booking\Domain\BookingCalendarChanged;
 use App\Booking\Domain\BookingCalendarNotFound;
 use App\Booking\Domain\BookingCalendars;
@@ -114,6 +115,15 @@ abstract class BookingCalendarsContract extends TestCase
         $this->expectExceptionObject(BookingCalendarChanged::forListing($this->drill()));
 
         $calendars->save($second);
+    }
+
+    public function testRefusesToOpenACalendarTwice(): void
+    {
+        $calendars = $this->calendarsWithTheDrill();
+
+        $this->expectExceptionObject(BookingCalendarAlreadyOpen::forListing($this->drill()));
+
+        $calendars->save(BookingCalendar::forListing($this->drill()));
     }
 
     public function testSavesTheSameCalendarAgain(): void
