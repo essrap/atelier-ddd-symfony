@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Contract\Booking;
 
 use App\Booking\Domain\BookingCalendar;
+use App\Booking\Domain\BookingCalendarChanged;
 use App\Booking\Domain\BookingCalendarNotFound;
 use App\Booking\Domain\BookingCalendars;
 use App\Booking\Domain\BookingId;
@@ -24,6 +25,7 @@ abstract class BookingCalendarsContract extends TestCase
     private const string SANDER = '0199f2a4-6b1e-7c3d-9a8f-2e4b6c8d0f13';
     private const string NORA = '0199f2b0-1c2d-7e3f-8a9b-0c1d2e3f4a01';
     private const string HUGO = '0199f2b0-1c2d-7e3f-8a9b-0c1d2e3f4a02';
+    private const string LINA = '0199f2b0-1c2d-7e3f-8a9b-0c1d2e3f4a03';
 
     abstract protected function calendars(): BookingCalendars;
 
@@ -97,6 +99,35 @@ abstract class BookingCalendarsContract extends TestCase
             new SlotBooked($this->drill(), $this->id(self::HUGO), $this->slotInParis('14:00', '18:00'), $this->now()),
             array_last($calendar->releaseEvents()),
         );
+    }
+
+    public function testRefusesASaveOnAStaleCalendar(): void
+    {
+        $calendars = $this->calendarsWithTheDrill();
+        $first = $calendars->get($this->drill());
+        $second = $calendars->get($this->drill());
+        $first->book($this->id(self::NORA), $this->saturday(), $this->now());
+        $calendars->save($first);
+
+        $second->book($this->id(self::HUGO), $this->sunday(), $this->now());
+
+        $this->expectExceptionObject(BookingCalendarChanged::forListing($this->drill()));
+
+        $calendars->save($second);
+    }
+
+    public function testSavesTheSameCalendarAgain(): void
+    {
+        $calendars = $this->calendarsWithTheDrill();
+        $calendar = $calendars->get($this->drill());
+        $calendar->book($this->id(self::NORA), $this->saturday(), $this->now());
+        $calendars->save($calendar);
+        $calendar->book($this->id(self::HUGO), $this->sunday(), $this->now());
+        $calendars->save($calendar);
+
+        $this->expectExceptionObject(BookingRuleBroken::slotTaken());
+
+        $calendars->get($this->drill())->book($this->id(self::LINA), $this->sunday(), $this->now());
     }
 
     public function testAChangeIsNotKeptUntilSaved(): void
@@ -183,6 +214,14 @@ abstract class BookingCalendarsContract extends TestCase
         return Slot::between(
             new \DateTimeImmutable('2026-11-07 14:00'),
             new \DateTimeImmutable('2026-11-07 18:00'),
+        );
+    }
+
+    private function sunday(): Slot
+    {
+        return Slot::between(
+            new \DateTimeImmutable('2026-11-08 14:00'),
+            new \DateTimeImmutable('2026-11-08 18:00'),
         );
     }
 

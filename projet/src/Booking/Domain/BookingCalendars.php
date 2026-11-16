@@ -17,5 +17,8 @@ interface BookingCalendars
      */
     public function get(ListingId $listingId): BookingCalendar;
 
+    /**
+     * @throws BookingCalendarChanged when the calendar was saved by someone else since it was read
+     */
     public function save(BookingCalendar $calendar): void;
 }

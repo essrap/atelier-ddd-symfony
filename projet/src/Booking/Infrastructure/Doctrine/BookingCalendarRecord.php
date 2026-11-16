@@ -18,8 +18,12 @@ use Doctrine\ORM\Mapping as ORM;
 final class BookingCalendarRecord
 {
     /** @var Collection<string, BookingRecord> */
-    #[ORM\OneToMany(targetEntity: BookingRecord::class, mappedBy: 'calendar', cascade: ['persist'], indexBy: 'id')]
+    #[ORM\OneToMany(targetEntity: BookingRecord::class, mappedBy: 'calendar', cascade: ['persist', 'detach'], indexBy: 'id')]
     public Collection $bookings;
+
+    /** Written by DoctrineBookingCalendars only, in one conditional UPDATE: never by Doctrine. */
+    #[ORM\Column(updatable: false, options: ['default' => 1])]
+    public int $version = 1;
 
     public function __construct(
         #[ORM\Id]
