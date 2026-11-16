@@ -92,6 +92,49 @@ final class ListingScheduleProjectorTest extends TestCase
         );
     }
 
+    public function testTheSameEventTwiceChangesNothing(): void
+    {
+        $projector = $this->projector();
+        $projector->whenSlotBooked($this->louBooksTheMixer());
+        $once = $this->entries();
+
+        $projector->whenSlotBooked($this->louBooksTheMixer());
+
+        self::assertSame($once, $this->entries());
+    }
+
+    public function testABookingReplayedAfterItsCancellationStaysCancelled(): void
+    {
+        $projector = $this->projector();
+        $projector->whenSlotBooked($this->louBooksTheMixer());
+        $projector->whenBookingCancelled($this->louCancels());
+
+        $projector->whenSlotBooked($this->louBooksTheMixer());
+
+        self::assertSame('cancelled', $this->entries()[0]['status']);
+    }
+
+    public function testTheSameCancellationTwiceChangesNothing(): void
+    {
+        $projector = $this->projector();
+        $projector->whenSlotBooked($this->louBooksTheMixer());
+        $projector->whenBookingCancelled($this->louCancels());
+        $once = $this->entries();
+
+        $projector->whenBookingCancelled($this->louCancels());
+
+        self::assertSame($once, $this->entries());
+    }
+
+    private function louCancels(): BookingCancelled
+    {
+        return new BookingCancelled(
+            ListingId::fromString(self::MIXER),
+            BookingId::fromString(self::LOU),
+            new \DateTimeImmutable('2026-12-01T10:30:00+01:00'),
+        );
+    }
+
     private function projector(): ListingScheduleProjector
     {
         return new ListingScheduleProjector($this->connection);

@@ -13,6 +13,8 @@ use Doctrine\DBAL\Types\Types;
  * Keeps the schedule of each listing up to date from the booking events (ADR 0018).
  * It checks no rule: the calendar already decided. It copies facts, with the time each one happened,
  * which the write tables do not keep.
+ * Idempotent since episode 25 (ADR 0019): the worker delivers a message at least once, so maybe twice;
+ * the same event twice leaves the schedule as once.
  */
 final readonly class ListingScheduleProjector
 {
@@ -22,7 +24,8 @@ final readonly class ListingScheduleProjector
     {
         $this->connection->executeStatement(
             "INSERT INTO listing_schedule_entry (booking_id, listing_id, starts_at, ends_at, status, booked_at, cancelled_at)
-             VALUES (:booking, :listing, :start, :end, 'confirmed', :bookedAt, NULL)",
+             VALUES (:booking, :listing, :start, :end, 'confirmed', :bookedAt, NULL)
+             ON CONFLICT (booking_id) DO NOTHING",
             [
                 'booking' => $event->bookingId->toString(),
                 'listing' => $event->listingId->toString(),
