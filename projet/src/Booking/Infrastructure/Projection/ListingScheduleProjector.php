@@ -42,4 +42,20 @@ final readonly class ListingScheduleProjector
             ['cancelledAt' => Types::DATETIMETZ_IMMUTABLE],
         );
     }
+
+    /**
+     * Starts the schedule again from the write tables. They keep each booking and its status, not when it happened:
+     * a rebuilt entry has no booking date nor cancellation date. Gives back the number of entries.
+     */
+    public function rebuild(): int
+    {
+        return $this->connection->transactional(static function (Connection $connection): int {
+            $connection->executeStatement('DELETE FROM listing_schedule_entry');
+
+            return (int) $connection->executeStatement(
+                'INSERT INTO listing_schedule_entry (booking_id, listing_id, starts_at, ends_at, status, booked_at, cancelled_at)
+                 SELECT id, listing_id, starts_at, ends_at, status, NULL, NULL FROM booking',
+            );
+        });
+    }
 }
