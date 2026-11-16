@@ -29,3 +29,4 @@ An aggregate object lives in memory for one request only. To book a slot, the ne
 - Nothing calls the repositories outside their tests yet: the application service will (episode 9).
 - The Doctrine version will implement the same interfaces (episode 18); and pass the same contract test suite. Symfony binds an interface to its only implementation automatically: once there are two, the binding must be declared.
 - Episode 18: the Doctrine versions, `DoctrineListings` and `DoctrineBookingCalendars`, pass the same contract test suite, and the application uses them. Doctrine maps records of the infrastructure, which the repositories translate to aggregates and back; the domain does not change (ADR 0012).
+- Episode 19: `save` may refuse a calendar saved by someone else since it was read (`BookingCalendarChanged`), or a second new calendar for the same listing (`BookingCalendarAlreadyOpen`). The contract says both (ADR 0013).
