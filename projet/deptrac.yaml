@@ -1,7 +1,6 @@
 # Architecture rules.
 # Episode 3: a bounded context may only use itself and the shared kernel (docs/context-map.md).
-# It keeps the rule of episode 1: no context depends on Symfony or Doctrine, except Review,
-# a plain CRUD on purpose (episode 11, ADR 0008).
+# Review is a plain CRUD on purpose, framework included (episode 11, ADR 0008).
 # Episode 17: every context also has three tiers, domain, application, infrastructure (ADR 0011).
 deptrac:
   paths:
