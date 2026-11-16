@@ -98,6 +98,7 @@ deptrac:
     Application: [Application, Command, Query, Domain, Listing, Booking, Rental, Payment, Dispute, Identity, SharedKernel]
     # Episode 20 (ADR 0014): a command decides through the aggregates, never through a read model;
     # a query reads its own model, never an aggregate nor a repository: no domain, only the shared kernel.
+    # Episode 23: a query is also in Application, so Query names it to use its own folder; a command stays forbidden.
     Command: [Command, Application, Domain, Listing, Booking, Rental, Payment, Dispute, Identity, SharedKernel]
-    Query: [Query, Listing, Booking, Rental, Payment, Dispute, Identity, SharedKernel]
+    Query: [Query, Application, Listing, Booking, Rental, Payment, Dispute, Identity, SharedKernel]
     Infrastructure: [Infrastructure, Domain, Application, Command, Query, Listing, Booking, Rental, Payment, Dispute, Identity, SharedKernel, Symfony, Doctrine, PaymentProvider]
