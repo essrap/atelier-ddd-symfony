@@ -1,0 +1,14 @@
+diff --git a/projet/src/Booking/Infrastructure/Projection/ListingScheduleProjector.php b/projet/src/Booking/Infrastructure/Projection/ListingScheduleProjector.php
+index b39ebe1..fb5f5f6 100644
+--- a/projet/src/Booking/Infrastructure/Projection/ListingScheduleProjector.php
++++ b/projet/src/Booking/Infrastructure/Projection/ListingScheduleProjector.php
+@@ -24,8 +24,7 @@ final readonly class ListingScheduleProjector
+     {
+         $this->connection->executeStatement(
+             "INSERT INTO listing_schedule_entry (booking_id, listing_id, starts_at, ends_at, status, booked_at, cancelled_at)
+-             VALUES (:booking, :listing, :start, :end, 'confirmed', :bookedAt, NULL)
+-             ON CONFLICT (booking_id) DO NOTHING",
++             VALUES (:booking, :listing, :start, :end, 'confirmed', :bookedAt, NULL)",
+             [
+                 'booking' => $event->bookingId->toString(),
+                 'listing' => $event->listingId->toString(),
