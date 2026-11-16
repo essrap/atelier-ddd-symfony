@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Booking\Infrastructure\Http;
 
 use App\Booking\Application\BookSlot;
+use App\Booking\Domain\BookingCalendarChanged;
 use App\Booking\Domain\BookingCalendarNotFound;
 use App\Booking\Domain\BookingId;
 use App\Booking\Domain\BookingRuleBroken;
@@ -48,6 +49,8 @@ final readonly class BookSlotController
             return new JsonResponse(['error' => 'This listing does not exist.'], Response::HTTP_NOT_FOUND);
         } catch (BookingRuleBroken $broken) {
             return new JsonResponse(['error' => $broken->getMessage()], Response::HTTP_CONFLICT);
+        } catch (BookingCalendarChanged) {
+            return new JsonResponse(['error' => 'Other bookings of this listing were saved at the same time. Try again.'], Response::HTTP_CONFLICT);
         }
 
         return new JsonResponse(['id' => $bookingId->toString()], Response::HTTP_CREATED);
