@@ -1,0 +1,15 @@
+diff --git a/projet/src/Booking/Infrastructure/Doctrine/DoctrineBookingCalendars.php b/projet/src/Booking/Infrastructure/Doctrine/DoctrineBookingCalendars.php
+index 62cdcfc..78a5d30 100644
+--- a/projet/src/Booking/Infrastructure/Doctrine/DoctrineBookingCalendars.php
++++ b/projet/src/Booking/Infrastructure/Doctrine/DoctrineBookingCalendars.php
+@@ -58,9 +58,9 @@ final readonly class DoctrineBookingCalendars implements BookingCalendars
+             $row = $record->bookings->get($id);
+             if (null === $row) {
+                 $row = new BookingRecord($id, $record, $booking->slot->start, $booking->slot->end);
++                $row->status = $booking->status->value;
+                 $record->bookings->set($id, $row);
+             }
+-            $row->status = $booking->status->value;
+         }
+ 
+         $this->entityManager->flush();
