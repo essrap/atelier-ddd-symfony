@@ -45,7 +45,6 @@ services:
     # Episode 23: a read port, bound to its SQL adapter the same way.
     App\Listing\Application\Query\AvailableListingsFinder: '@App\Listing\Infrastructure\Doctrine\DoctrineAvailableListingsFinder'
     App\Payment\Domain\DepositHolder: '@App\Payment\Infrastructure\GatewayDepositHolder'
-    App\Shared\Domain\DomainEventPublisher: '@App\Shared\Infrastructure\InMemoryDomainEventPublisher'
 
     # Episode 22 (ADR 0016): the Messenger buses, behind our ports.
     App\Shared\Application\CommandBus: '@App\Shared\Infrastructure\Messenger\MessengerCommandBus'
@@ -54,6 +53,11 @@ services:
         arguments: ['@command.bus']
     App\Shared\Infrastructure\Messenger\MessengerQueryBus:
         arguments: ['@query.bus']
+
+    # Episode 24 (ADR 0018): the domain events go on the event bus; the in-memory publisher stays for the unit tests.
+    App\Shared\Domain\DomainEventPublisher: '@App\Shared\Infrastructure\Messenger\MessengerDomainEventPublisher'
+    App\Shared\Infrastructure\Messenger\MessengerDomainEventPublisher:
+        arguments: ['@event.bus']
 
     # The simulated payment provider (episode 10): outside src/, so declared by hand.
     Simulator\PaymentGateway\Gateway: ~

@@ -1,4 +1,5 @@
 # Episode 22 (ADR 0016): two buses, hidden behind the ports CommandBus and QueryBus.
+# Episode 24 (ADR 0018): a third one for the domain events, behind DomainEventPublisher.
 # Everything is synchronous for now; transports come with episode 25.
 framework:
     messenger:
@@ -9,3 +10,10 @@ framework:
                     - App\Shared\Infrastructure\Messenger\LogCommands
                     - doctrine_transaction
             query.bus: ~
+            # Episode 24 (ADR 0018): the domain events, published once the aggregate is saved.
+            # An event may have no listener (ListingPublished): that is not an error.
+            # No transaction of its own: a synchronous listener runs inside the one of the command.
+            event.bus:
+                default_middleware:
+                    enabled: true
+                    allow_no_handlers: true
