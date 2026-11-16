@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Booking\Application;
+namespace App\Booking\Application\Command;
 
 use App\Booking\Domain\BookingCalendarChanged;
 use App\Booking\Domain\BookingCalendars;

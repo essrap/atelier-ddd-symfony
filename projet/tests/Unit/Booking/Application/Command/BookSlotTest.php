@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Unit\Booking\Application;
+namespace App\Tests\Unit\Booking\Application\Command;
 
-use App\Booking\Application\BookSlot;
+use App\Booking\Application\Command\BookSlot;
 use App\Booking\Domain\BookingCalendar;
 use App\Booking\Domain\BookingCalendarChanged;
 use App\Booking\Domain\BookingId;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Booking;
 
-use App\Booking\Application\OpenBookingCalendar;
+use App\Booking\Application\Command\OpenBookingCalendar;
 use App\Shared\Domain\ListingId;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;

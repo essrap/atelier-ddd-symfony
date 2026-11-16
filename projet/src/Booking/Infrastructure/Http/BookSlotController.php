@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Booking\Infrastructure\Http;
 
-use App\Booking\Application\BookSlot;
+use App\Booking\Application\Command\BookSlot;
 use App\Booking\Domain\BookingCalendarChanged;
 use App\Booking\Domain\BookingCalendarNotFound;
 use App\Booking\Domain\BookingId;

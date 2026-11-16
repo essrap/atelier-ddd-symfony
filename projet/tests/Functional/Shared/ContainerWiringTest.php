@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Shared;
 
-use App\Booking\Application\OpenBookingCalendar;
+use App\Booking\Application\Command\OpenBookingCalendar;
 use App\Booking\Domain\BookingCalendars;
 use App\Payment\Domain\DepositId;
 use App\Payment\Domain\DepositRefusalReason;
