@@ -6,6 +6,7 @@ namespace App\Tests\Functional\Booking;
 
 use App\Booking\Application\OpenBookingCalendar;
 use App\Shared\Domain\ListingId;
+use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -98,6 +99,7 @@ final class BookSlotTest extends WebTestCase
     {
         $client = self::createClient();
         $client->disableReboot();
+        self::getContainer()->get(Connection::class)->executeStatement('TRUNCATE booking_calendar, booking CASCADE');
         self::getContainer()->get(OpenBookingCalendar::class)(ListingId::fromString(self::DRILL));
 
         return $client;

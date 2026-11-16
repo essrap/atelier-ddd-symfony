@@ -21,8 +21,9 @@ services:
 
     # Episode 16: each port of a domain is bound to its adapter here, explicitly (ADR 0010).
     # Autowiring guesses only while an interface has a single implementation; these lines say it.
-    App\Booking\Domain\BookingCalendars: '@App\Booking\Infrastructure\InMemoryBookingCalendars'
-    App\Listing\Domain\Listings: '@App\Listing\Infrastructure\InMemoryListings'
+    # Episode 18: the aggregates live in the database; the in-memory versions stay for the unit tests.
+    App\Booking\Domain\BookingCalendars: '@App\Booking\Infrastructure\Doctrine\DoctrineBookingCalendars'
+    App\Listing\Domain\Listings: '@App\Listing\Infrastructure\Doctrine\DoctrineListings'
     App\Payment\Domain\DepositHolder: '@App\Payment\Infrastructure\GatewayDepositHolder'
     App\Shared\Domain\DomainEventPublisher: '@App\Shared\Infrastructure\InMemoryDomainEventPublisher'
 
