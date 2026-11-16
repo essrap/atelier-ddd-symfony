@@ -63,6 +63,42 @@ abstract class BookingCalendarsContract extends TestCase
         $calendars->get($this->drill())->book($this->id(self::HUGO), $this->saturday(), $this->now());
     }
 
+    public function testKeepsASavedCancellation(): void
+    {
+        $calendars = $this->calendarsWithTheDrill();
+        $calendar = $calendars->get($this->drill());
+        $calendar->book($this->id(self::NORA), $this->saturday(), $this->now());
+        $calendars->save($calendar);
+
+        $calendar = $calendars->get($this->drill());
+        $calendar->cancel($this->id(self::NORA), $this->now());
+        $calendars->save($calendar);
+
+        $calendar = $calendars->get($this->drill());
+        $calendar->book($this->id(self::HUGO), $this->saturday(), $this->now());
+
+        self::assertEquals(
+            new SlotBooked($this->drill(), $this->id(self::HUGO), $this->saturday(), $this->now()),
+            array_last($calendar->releaseEvents()),
+        );
+    }
+
+    public function testKeepsTheTimeZoneOfASlot(): void
+    {
+        $calendars = $this->calendarsWithTheDrill();
+        $calendar = $calendars->get($this->drill());
+        $calendar->book($this->id(self::NORA), $this->slotInParis('10:00', '14:00'), $this->now());
+        $calendars->save($calendar);
+
+        $calendar = $calendars->get($this->drill());
+        $calendar->book($this->id(self::HUGO), $this->slotInParis('14:00', '18:00'), $this->now());
+
+        self::assertEquals(
+            new SlotBooked($this->drill(), $this->id(self::HUGO), $this->slotInParis('14:00', '18:00'), $this->now()),
+            array_last($calendar->releaseEvents()),
+        );
+    }
+
     public function testAChangeIsNotKeptUntilSaved(): void
     {
         $calendars = $this->calendarsWithTheDrill();
@@ -147,6 +183,14 @@ abstract class BookingCalendarsContract extends TestCase
         return Slot::between(
             new \DateTimeImmutable('2026-11-07 14:00'),
             new \DateTimeImmutable('2026-11-07 18:00'),
+        );
+    }
+
+    private function slotInParis(string $start, string $end): Slot
+    {
+        return Slot::between(
+            new \DateTimeImmutable("2026-11-07T{$start}:00+01:00"),
+            new \DateTimeImmutable("2026-11-07T{$end}:00+01:00"),
         );
     }
 

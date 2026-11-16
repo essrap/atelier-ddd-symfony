@@ -21,6 +21,11 @@ doctrine:
                 is_bundle: false
                 dir: '%kernel.project_dir%/src/Listing/Infrastructure/Doctrine'
                 prefix: 'App\Listing\Infrastructure\Doctrine'
+            Booking:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Booking/Infrastructure/Doctrine'
+                prefix: 'App\Booking\Infrastructure\Doctrine'
 
 when@test:
     doctrine:
