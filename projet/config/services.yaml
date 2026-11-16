@@ -36,6 +36,8 @@ services:
         tags: [{ name: messenger.message_handler, bus: command.bus }]
 
     # Episode 23 (ADR 0017): each query handler, on the query bus.
+    App\Booking\Application\Query\ListingScheduleOfHandler:
+        tags: [{ name: messenger.message_handler, bus: query.bus }]
     App\Listing\Application\Query\AvailableListingsHandler:
         tags: [{ name: messenger.message_handler, bus: query.bus }]
 
@@ -50,8 +52,9 @@ services:
     # Episode 18: the aggregates live in the database; the in-memory versions stay for the unit tests.
     App\Booking\Domain\BookingCalendars: '@App\Booking\Infrastructure\Doctrine\DoctrineBookingCalendars'
     App\Listing\Domain\Listings: '@App\Listing\Infrastructure\Doctrine\DoctrineListings'
-    # Episode 23: a read port, bound to its SQL adapter the same way.
+    # Episodes 23 and 24: the read ports, bound to their SQL adapters the same way.
     App\Listing\Application\Query\AvailableListingsFinder: '@App\Listing\Infrastructure\Doctrine\DoctrineAvailableListingsFinder'
+    App\Booking\Application\Query\ListingSchedules: '@App\Booking\Infrastructure\Doctrine\DoctrineListingSchedules'
     App\Payment\Domain\DepositHolder: '@App\Payment\Infrastructure\GatewayDepositHolder'
 
     # Episode 22 (ADR 0016): the Messenger buses, behind our ports.
