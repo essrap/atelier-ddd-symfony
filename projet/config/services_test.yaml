@@ -11,3 +11,9 @@ services:
         resource: '../src/Payment/Infrastructure/'
 
     Simulator\PaymentGateway\Gateway: ~
+
+    # Episode 25: the worker logs what it refuses, on purpose in some tests (a second click).
+    # In the test environment the log goes to a file of the cache (var/cache/test/test.log), not to the output of PHPUnit.
+    logger:
+        class: Symfony\Component\HttpKernel\Log\Logger
+        arguments: ['info', '%kernel.cache_dir%/test.log']

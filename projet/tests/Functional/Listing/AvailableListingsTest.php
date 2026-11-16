@@ -12,6 +12,7 @@ use App\Shared\Application\CommandBus;
 use App\Shared\Domain\Currency;
 use App\Shared\Domain\ListingId;
 use App\Shared\Domain\Money;
+use App\Tests\Functional\RunsTheWorker;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -22,6 +23,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
  */
 final class AvailableListingsTest extends WebTestCase
 {
+    use RunsTheWorker;
+
     private const string HEDGE_TRIMMER = '0199f2a4-6b1e-7c3d-9a8f-2e4b6c8d0f21';
     private const string CHAINSAW = '0199f2a4-6b1e-7c3d-9a8f-2e4b6c8d0f22';
 
@@ -93,15 +96,17 @@ final class AvailableListingsTest extends WebTestCase
 
     /**
      * A hedge trimmer at 15.00 a day and a chainsaw at 35.00, both published, both with a calendar.
+     * Since episode 25 the publication is done by the worker.
      */
     private function clientWithTwoListings(): KernelBrowser
     {
         $client = self::createClient();
         $client->disableReboot();
-        self::getContainer()->get(Connection::class)->executeStatement('TRUNCATE listing, booking_calendar, booking CASCADE');
+        self::getContainer()->get(Connection::class)->executeStatement('TRUNCATE listing, booking_calendar, booking, messenger_messages CASCADE');
 
         $this->publish(self::HEDGE_TRIMMER, 'Hedge trimmer', 1500);
         $this->publish(self::CHAINSAW, 'Chainsaw', 3500);
+        self::runTheWorker();
 
         return $client;
     }

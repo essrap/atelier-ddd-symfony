@@ -34,3 +34,5 @@ framework:
             # Every domain event is handled by the worker, a few seconds later: the read models are eventually consistent.
             # Booking stays synchronous: the renter must know at once if the slot is theirs.
             App\Shared\Domain\DomainEvent: async
+            # Publishing a listing can wait: the HTTP answer is 202 Accepted, the worker publishes it.
+            App\Listing\Application\Command\PublishListing: async

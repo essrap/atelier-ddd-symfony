@@ -8,9 +8,12 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Middleware\MiddlewareInterface;
 use Symfony\Component\Messenger\Middleware\StackInterface;
+use Symfony\Component\Messenger\Stamp\HandledStamp;
+use Symfony\Component\Messenger\Stamp\SentStamp;
 
 /**
  * Writes one line per command handled, and one per command refused: written once, for every command.
+ * Since episode 25 a command may also be sent to a transport, to be handled later by the worker: one line, sent.
  */
 final readonly class LogCommands implements MiddlewareInterface
 {
@@ -31,6 +34,13 @@ final readonly class LogCommands implements MiddlewareInterface
             ]);
 
             throw $refused;
+        }
+
+        $sent = $handled->last(SentStamp::class);
+        if ($sent instanceof SentStamp && null === $handled->last(HandledStamp::class)) {
+            $this->logger->info('Command {command} sent to {transport}', ['command' => $command, 'transport' => $sent->getSenderAlias()]);
+
+            return $handled;
         }
 
         $this->logger->info('Command {command} handled', ['command' => $command]);
