@@ -48,10 +48,11 @@ deptrac:
         - type: directory
           value: src/Shared/Domain/.*
     # Episode 17: the three layers of every context (hexagonal architecture, ADR 0011).
+    # Since episode 20 the shared kernel is not a tier of its own domain: queries may use it, not the domains.
     - name: Domain
       collectors:
         - type: directory
-          value: src/[^/]+/Domain/.*
+          value: src/(?!Shared/)[^/]+/Domain/.*
     - name: Application
       collectors:
         - type: directory
@@ -60,6 +61,15 @@ deptrac:
       collectors:
         - type: directory
           value: src/[^/]+/Infrastructure/.*
+    # Episode 20: the two sides of the application, writing and reading (ADR 0014).
+    - name: Command
+      collectors:
+        - type: directory
+          value: src/[^/]+/Application/Command/.*
+    - name: Query
+      collectors:
+        - type: directory
+          value: src/[^/]+/Application/Query/.*
     # Episode 10: the simulated payment provider, a third party only Payment may talk to.
     - name: PaymentProvider
       collectors:
@@ -71,18 +81,22 @@ deptrac:
     # By context (episode 3): a context may only use itself and the shared kernel.
     # Since episode 17 it may also use the framework, the database and third parties,
     # but its tier decides where: the infrastructure only.
-    Listing: [Listing, SharedKernel, Domain, Application, Infrastructure, Symfony, Doctrine]
-    Booking: [Booking, SharedKernel, Domain, Application, Infrastructure, Symfony, Doctrine]
-    Rental: [Rental, SharedKernel, Domain, Application, Infrastructure, Symfony, Doctrine]
-    Payment: [Payment, SharedKernel, Domain, Application, Infrastructure, Symfony, Doctrine, PaymentProvider]
-    Dispute: [Dispute, SharedKernel, Domain, Application, Infrastructure, Symfony, Doctrine]
-    Identity: [Identity, SharedKernel, Domain, Application, Infrastructure, Symfony, Doctrine]
+    Listing: [Listing, SharedKernel, Domain, Application, Command, Query, Infrastructure, Symfony, Doctrine]
+    Booking: [Booking, SharedKernel, Domain, Application, Command, Query, Infrastructure, Symfony, Doctrine]
+    Rental: [Rental, SharedKernel, Domain, Application, Command, Query, Infrastructure, Symfony, Doctrine]
+    Payment: [Payment, SharedKernel, Domain, Application, Command, Query, Infrastructure, Symfony, Doctrine, PaymentProvider]
+    Dispute: [Dispute, SharedKernel, Domain, Application, Command, Query, Infrastructure, Symfony, Doctrine]
+    Identity: [Identity, SharedKernel, Domain, Application, Command, Query, Infrastructure, Symfony, Doctrine]
     # Episode 11: Review is a generic subdomain written as a plain CRUD, framework included, without tiers.
     Review: [SharedKernel, Doctrine, Symfony]
-    SharedKernel: [SharedKernel, Domain]
+    SharedKernel: [SharedKernel]
     PaymentProvider: ~
     # By tier (episode 17, ADR 0011): the domain uses nothing but other domain code;
     # the application adds the domain; only the infrastructure touches the outside world.
     Domain: [Domain, Listing, Booking, Rental, Payment, Dispute, Identity, SharedKernel]
-    Application: [Application, Domain, Listing, Booking, Rental, Payment, Dispute, Identity, SharedKernel]
-    Infrastructure: [Infrastructure, Domain, Application, Listing, Booking, Rental, Payment, Dispute, Identity, SharedKernel, Symfony, Doctrine, PaymentProvider]
+    Application: [Application, Command, Query, Domain, Listing, Booking, Rental, Payment, Dispute, Identity, SharedKernel]
+    # Episode 20 (ADR 0014): a command decides through the aggregates, never through a read model;
+    # a query reads its own model, never an aggregate nor a repository: no domain, only the shared kernel.
+    Command: [Command, Application, Domain, Listing, Booking, Rental, Payment, Dispute, Identity, SharedKernel]
+    Query: [Query, Listing, Booking, Rental, Payment, Dispute, Identity, SharedKernel]
+    Infrastructure: [Infrastructure, Domain, Application, Command, Query, Listing, Booking, Rental, Payment, Dispute, Identity, SharedKernel, Symfony, Doctrine, PaymentProvider]
