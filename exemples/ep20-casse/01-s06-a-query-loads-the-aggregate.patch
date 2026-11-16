@@ -1,0 +1,31 @@
+diff --git a/projet/src/Booking/Application/Query/FreeSlotsOfListing.php b/projet/src/Booking/Application/Query/FreeSlotsOfListing.php
+new file mode 100644
+index 0000000..3ac202f
+--- /dev/null
++++ b/projet/src/Booking/Application/Query/FreeSlotsOfListing.php
+@@ -0,0 +1,25 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Booking\Application\Query;
++
++use App\Booking\Domain\BookingCalendars;
++use App\Shared\Domain\ListingId;
++
++/**
++ * Query: the free slots of a listing, by loading the whole aggregate. It cannot even answer: the aggregate only decides.
++ */
++final readonly class FreeSlotsOfListing
++{
++    public function __construct(
++        private BookingCalendars $calendars,
++    ) {}
++
++    public function __invoke(ListingId $listingId): bool
++    {
++        $this->calendars->get($listingId);
++
++        return true;
++    }
++}
