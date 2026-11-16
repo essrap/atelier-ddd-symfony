@@ -1,6 +1,6 @@
 # Episode 22 (ADR 0016): two buses, hidden behind the ports CommandBus and QueryBus.
 # Episode 24 (ADR 0018): a third one for the domain events, behind DomainEventPublisher.
-# Everything is synchronous for now; transports come with episode 25.
+# Episode 25 (ADR 0019): the events leave the request, through a transport, and a worker handles them.
 framework:
     messenger:
         default_bus: command.bus
@@ -17,3 +17,20 @@ framework:
                 default_middleware:
                     enabled: true
                     allow_no_handlers: true
+
+        # Episode 25: a table of the database as a queue (messenger_messages, created by a migration).
+        # Run the worker with `make worker` (bin/console messenger:consume async).
+        transports:
+            async:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                # Three retries, 1 s, 2 s, then 4 s later; a refusal of the domain is not retried.
+                retry_strategy:
+                    service: App\Shared\Infrastructure\Messenger\RefusalsAreNotRetried
+            # What failed for good waits here: bin/console messenger:failed:show
+            failed: 'doctrine://default?queue_name=failed&auto_setup=0'
+        failure_transport: failed
+
+        routing:
+            # Every domain event is handled by the worker, a few seconds later: the read models are eventually consistent.
+            # Booking stays synchronous: the renter must know at once if the slot is theirs.
+            App\Shared\Domain\DomainEvent: async

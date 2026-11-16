@@ -70,5 +70,12 @@ services:
     App\Shared\Infrastructure\Messenger\MessengerDomainEventPublisher:
         arguments: ['@event.bus']
 
+    # Episode 25 (ADR 0019): how the asynchronous transport retries a failed message.
+    App\Shared\Infrastructure\Messenger\RefusalsAreNotRetried:
+        arguments:
+            $retries: !service
+                class: Symfony\Component\Messenger\Retry\MultiplierRetryStrategy
+                arguments: { $maxRetries: 3, $delayMilliseconds: 1000, $multiplier: 2 }
+
     # The simulated payment provider (episode 10): outside src/, so declared by hand.
     Simulator\PaymentGateway\Gateway: ~

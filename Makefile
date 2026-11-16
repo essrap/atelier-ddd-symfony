@@ -6,7 +6,7 @@ DC       := docker compose
 PHP      := $(DC) run --rm --no-deps --user $(shell id -u):$(shell id -g) -e HOME=/tmp php
 EXAMPLES := $(patsubst %/composer.json,%,$(wildcard exemples/*/composer.json))
 
-.PHONY: help up down install qa qa-project qa-examples cs-fix
+.PHONY: help up down worker install qa qa-project qa-examples cs-fix
 
 help: ## Show the available commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -16,6 +16,9 @@ up: ## Start the application on http://localhost:8000
 
 down: ## Stop the application
 	$(DC) down
+
+worker: ## Handle the asynchronous messages (episode 25); Ctrl+C to stop
+	$(DC) run --rm php sh -c "bin/console doctrine:migrations:migrate --no-interaction --quiet && bin/console messenger:consume async -vv"
 
 install: ## Install the dependencies of the project and of every example
 	$(PHP) composer install --no-interaction --no-progress

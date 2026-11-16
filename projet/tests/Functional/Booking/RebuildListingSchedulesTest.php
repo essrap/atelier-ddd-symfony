@@ -60,7 +60,7 @@ final class RebuildListingSchedulesTest extends KernelTestCase
     private function louCancelledAndNoahBooked(): void
     {
         self::bootKernel();
-        self::getContainer()->get(Connection::class)->executeStatement('TRUNCATE booking_calendar, booking, listing_schedule_entry CASCADE');
+        self::getContainer()->get(Connection::class)->executeStatement('TRUNCATE booking_calendar, booking, listing_schedule_entry, messenger_messages CASCADE');
         $mixer = ListingId::fromString(self::MIXER);
         $commandBus = self::getContainer()->get(CommandBus::class);
         $commandBus->dispatch(new OpenBookingCalendar($mixer));

@@ -9,22 +9,34 @@ use App\Booking\Application\Command\OpenBookingCalendar;
 use App\Booking\Domain\BookingId;
 use App\Shared\Application\CommandBus;
 use App\Shared\Domain\ListingId;
+use App\Tests\Functional\RunsTheWorker;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 /**
- * From end to end, synchronous: a booking through the API, a cancellation through the CommandBus,
- * the events on the event bus, the projector, then the schedule over HTTP.
+ * From end to end: a booking through the API, a cancellation through the CommandBus,
+ * the events in the queue, the worker and the projector (episode 25), then the schedule over HTTP.
  */
 final class ListingScheduleTest extends WebTestCase
 {
+    use RunsTheWorker;
+
     private const string MIXER = '019a6e1c-3f2a-7b4d-8c5e-6f7a8b9c0d31';
+
+    public function testTheScheduleIsLateUntilTheWorkerRuns(): void
+    {
+        $client = $this->clientWithTheMixer();
+        $this->book($client);
+
+        self::assertSame([], $this->scheduleEntries($client));
+    }
 
     public function testShowsABookingJustMade(): void
     {
         $client = $this->clientWithTheMixer();
         $booking = $this->book($client);
+        self::runTheWorker();
 
         $entries = $this->scheduleEntries($client);
 
@@ -46,6 +58,7 @@ final class ListingScheduleTest extends WebTestCase
             BookingId::fromString($booking),
             new \DateTimeImmutable('2026-12-01T10:30:00+01:00'),
         ));
+        self::runTheWorker();
 
         $entries = $this->scheduleEntries($client);
         self::assertSame('cancelled', $entries[0]['status'] ?? null);
@@ -65,7 +78,7 @@ final class ListingScheduleTest extends WebTestCase
     {
         $client = self::createClient();
         $client->disableReboot();
-        self::getContainer()->get(Connection::class)->executeStatement('TRUNCATE booking_calendar, booking, listing_schedule_entry CASCADE');
+        self::getContainer()->get(Connection::class)->executeStatement('TRUNCATE booking_calendar, booking, listing_schedule_entry, messenger_messages CASCADE');
         self::getContainer()->get(CommandBus::class)->dispatch(new OpenBookingCalendar(ListingId::fromString(self::MIXER)));
 
         return $client;
