@@ -1,5 +1,5 @@
 # Test environment only. Since episode 17 a controller calls BookSlot, but nothing calls
-# OpenBookingCalendar or the payment adapters yet, so the container would remove them.
+# OpenBookingCalendar (Application/Command since episode 20) or the payment adapters yet, so the container would remove them.
 # Public here, the tests can build them.
 services:
     _defaults:

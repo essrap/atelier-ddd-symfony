@@ -2,6 +2,7 @@
 # Episode 3: a bounded context may only use itself and the shared kernel (docs/context-map.md).
 # Review is a plain CRUD on purpose, framework included (episode 11, ADR 0008).
 # Episode 17: every context also has three tiers, domain, application, infrastructure (ADR 0011).
+# Episode 20: the application has two sides, commands that write and queries that read (ADR 0014).
 deptrac:
   paths:
     - ./src
