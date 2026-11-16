@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Booking\Application\Command;
 
 use App\Booking\Application\Command\BookSlot;
+use App\Booking\Application\Command\BookSlotHandler;
 use App\Booking\Domain\BookingCalendar;
 use App\Booking\Domain\BookingCalendarChanged;
 use App\Booking\Domain\BookingId;
@@ -16,7 +17,7 @@ use App\Shared\Domain\ListingId;
 use App\Shared\Infrastructure\InMemoryDomainEventPublisher;
 use PHPUnit\Framework\TestCase;
 
-final class BookSlotTest extends TestCase
+final class BookSlotHandlerTest extends TestCase
 {
     private const string TRAILER = '019a6e1c-3f2a-7b4d-8c5e-6f7a8b9c0d21';
     private const string MALIK = '019a6e1c-5d4e-7f6a-9b8c-7d6e5f4a3b01';
@@ -26,9 +27,9 @@ final class BookSlotTest extends TestCase
     public function testPublishesTheSlotBooked(): void
     {
         $publisher = new InMemoryDomainEventPublisher();
-        $bookSlot = new BookSlot($this->calendarsWithTheTrailer(), $publisher);
+        $bookSlot = new BookSlotHandler($this->calendarsWithTheTrailer(), $publisher);
 
-        $bookSlot($this->trailer(), $this->maliksBooking(), $this->saturday(), $this->now());
+        $bookSlot(new BookSlot($this->trailer(), $this->maliksBooking(), $this->saturday(), $this->now()));
 
         self::assertEquals(
             [new SlotBooked($this->trailer(), $this->maliksBooking(), $this->saturday(), $this->now())],
@@ -39,9 +40,9 @@ final class BookSlotTest extends TestCase
     public function testSavesTheBooking(): void
     {
         $calendars = $this->calendarsWithTheTrailer();
-        $bookSlot = new BookSlot($calendars, new InMemoryDomainEventPublisher());
+        $bookSlot = new BookSlotHandler($calendars, new InMemoryDomainEventPublisher());
 
-        $bookSlot($this->trailer(), $this->maliksBooking(), $this->saturday(), $this->now());
+        $bookSlot(new BookSlot($this->trailer(), $this->maliksBooking(), $this->saturday(), $this->now()));
 
         $this->expectExceptionObject(BookingRuleBroken::slotTaken());
 
@@ -56,10 +57,10 @@ final class BookSlotTest extends TestCase
         $calendar->book($this->maliksBooking(), $this->saturday(), $this->now());
         $calendars->save($calendar);
         $publisher = new InMemoryDomainEventPublisher();
-        $bookSlot = new BookSlot($calendars, $publisher);
+        $bookSlot = new BookSlotHandler($calendars, $publisher);
 
         try {
-            $bookSlot($this->trailer(), $this->anotherBooking(), $this->saturday(), $this->now());
+            $bookSlot(new BookSlot($this->trailer(), $this->anotherBooking(), $this->saturday(), $this->now()));
             self::fail('The overlapping booking should have been refused.');
         } catch (BookingRuleBroken) {
         }
@@ -70,10 +71,10 @@ final class BookSlotTest extends TestCase
     public function testNothingIsPublishedWhenTheSaveFails(): void
     {
         $publisher = new InMemoryDomainEventPublisher();
-        $bookSlot = new BookSlot(new BookingCalendarsWithStorageDown(), $publisher);
+        $bookSlot = new BookSlotHandler(new BookingCalendarsWithStorageDown(), $publisher);
 
         try {
-            $bookSlot($this->trailer(), $this->maliksBooking(), $this->saturday(), $this->now());
+            $bookSlot(new BookSlot($this->trailer(), $this->maliksBooking(), $this->saturday(), $this->now()));
             self::fail('The save should have failed.');
         } catch (StorageIsDown) {
         }
@@ -90,7 +91,7 @@ final class BookSlotTest extends TestCase
         );
         $publisher = new InMemoryDomainEventPublisher();
 
-        new BookSlot($calendars, $publisher)($this->trailer(), $this->maliksBooking(), $this->saturday(), $this->now());
+        new BookSlotHandler($calendars, $publisher)(new BookSlot($this->trailer(), $this->maliksBooking(), $this->saturday(), $this->now()));
 
         self::assertSame(2, $calendars->saves);
         self::assertEquals(
@@ -109,7 +110,7 @@ final class BookSlotTest extends TestCase
         $publisher = new InMemoryDomainEventPublisher();
 
         try {
-            new BookSlot($calendars, $publisher)($this->trailer(), $this->maliksBooking(), $this->saturday(), $this->now());
+            new BookSlotHandler($calendars, $publisher)(new BookSlot($this->trailer(), $this->maliksBooking(), $this->saturday(), $this->now()));
             self::fail('The second try should have seen the rival booking.');
         } catch (BookingRuleBroken $broken) {
             self::assertEquals(BookingRuleBroken::slotTaken(), $broken);
@@ -130,7 +131,7 @@ final class BookSlotTest extends TestCase
         $publisher = new InMemoryDomainEventPublisher();
 
         try {
-            new BookSlot($calendars, $publisher)($this->trailer(), $this->maliksBooking(), $this->saturday(), $this->now());
+            new BookSlotHandler($calendars, $publisher)(new BookSlot($this->trailer(), $this->maliksBooking(), $this->saturday(), $this->now()));
             self::fail('The second change should have been given back to the caller.');
         } catch (BookingCalendarChanged $changed) {
             self::assertEquals(BookingCalendarChanged::forListing($this->trailer()), $changed);

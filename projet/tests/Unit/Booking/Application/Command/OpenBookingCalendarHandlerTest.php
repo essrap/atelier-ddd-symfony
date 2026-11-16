@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Booking\Application\Command;
 
 use App\Booking\Application\Command\OpenBookingCalendar;
+use App\Booking\Application\Command\OpenBookingCalendarHandler;
 use App\Booking\Domain\BookingId;
 use App\Booking\Domain\BookingRuleBroken;
 use App\Booking\Domain\Slot;
@@ -13,7 +14,7 @@ use App\Booking\Infrastructure\InMemoryBookingCalendars;
 use App\Shared\Domain\ListingId;
 use PHPUnit\Framework\TestCase;
 
-final class OpenBookingCalendarTest extends TestCase
+final class OpenBookingCalendarHandlerTest extends TestCase
 {
     private const string TRAILER = '019a6e1c-3f2a-7b4d-8c5e-6f7a8b9c0d21';
     private const string MALIK = '019a6e1c-5d4e-7f6a-9b8c-7d6e5f4a3b01';
@@ -22,9 +23,9 @@ final class OpenBookingCalendarTest extends TestCase
     public function testOpensTheCalendarOfANewListing(): void
     {
         $calendars = new InMemoryBookingCalendars();
-        $open = new OpenBookingCalendar($calendars);
+        $open = new OpenBookingCalendarHandler($calendars);
 
-        $open($this->trailer());
+        $open(new OpenBookingCalendar($this->trailer()));
 
         $calendar = $calendars->get($this->trailer());
         $calendar->book($this->booking(self::MALIK), $this->saturday(), $this->now());
@@ -37,13 +38,13 @@ final class OpenBookingCalendarTest extends TestCase
     public function testOpeningTwiceKeepsTheBookings(): void
     {
         $calendars = new InMemoryBookingCalendars();
-        $open = new OpenBookingCalendar($calendars);
-        $open($this->trailer());
+        $open = new OpenBookingCalendarHandler($calendars);
+        $open(new OpenBookingCalendar($this->trailer()));
         $calendar = $calendars->get($this->trailer());
         $calendar->book($this->booking(self::MALIK), $this->saturday(), $this->now());
         $calendars->save($calendar);
 
-        $open($this->trailer());
+        $open(new OpenBookingCalendar($this->trailer()));
 
         $this->expectExceptionObject(BookingRuleBroken::slotTaken());
 
@@ -54,14 +55,14 @@ final class OpenBookingCalendarTest extends TestCase
     public function testAnOpeningAtTheSameTimeKeepsTheOtherOne(): void
     {
         $calendars = new InMemoryBookingCalendars();
-        $open = new OpenBookingCalendar(new BookingCalendarsOpenedMeanwhile(
+        $open = new OpenBookingCalendarHandler(new BookingCalendarsOpenedMeanwhile(
             $calendars,
             $this->booking(self::MALIK),
             $this->saturday(),
             $this->now(),
         ));
 
-        $open($this->trailer());
+        $open(new OpenBookingCalendar($this->trailer()));
 
         $this->expectExceptionObject(BookingRuleBroken::slotTaken());
 

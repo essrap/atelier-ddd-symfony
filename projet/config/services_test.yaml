@@ -1,5 +1,5 @@
 # Test environment only. Since episode 17 a controller calls BookSlot, but nothing calls
-# OpenBookingCalendar (Application/Command since episode 20) or the payment adapters yet, so the container would remove them.
+# OpenBookingCalendarHandler (a command handler since episode 21) or the payment adapters yet, so the container would remove them.
 # Public here, the tests can build them.
 services:
     _defaults:
@@ -7,8 +7,8 @@ services:
         autoconfigure: true
         public: true
 
-    App\Booking\Application\:
-        resource: '../src/Booking/Application/'
+    App\Booking\Application\Command\:
+        resource: '../src/Booking/Application/Command/*Handler.php'
 
     App\Payment\Infrastructure\:
         resource: '../src/Payment/Infrastructure/'

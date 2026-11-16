@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Booking\Infrastructure\Http;
 
 use App\Booking\Application\Command\BookSlot;
+use App\Booking\Application\Command\BookSlotHandler;
 use App\Booking\Domain\BookingCalendarChanged;
 use App\Booking\Domain\BookingCalendarNotFound;
 use App\Booking\Domain\BookingId;
@@ -23,7 +24,7 @@ use Symfony\Component\Uid\Uuid;
  */
 final readonly class BookSlotController
 {
-    public function __construct(private BookSlot $bookSlot) {}
+    public function __construct(private BookSlotHandler $bookSlot) {}
 
     #[Route('/listings/{listingId}/bookings', name: 'book_slot', methods: ['POST'])]
     public function __invoke(string $listingId, Request $request): Response
@@ -44,7 +45,7 @@ final readonly class BookSlotController
 
         $bookingId = BookingId::fromString(Uuid::v7()->toRfc4122());
         try {
-            ($this->bookSlot)($listing, $bookingId, $slot, new \DateTimeImmutable());
+            ($this->bookSlot)(new BookSlot($listing, $bookingId, $slot, new \DateTimeImmutable()));
         } catch (BookingCalendarNotFound) {
             return new JsonResponse(['error' => 'This listing does not exist.'], Response::HTTP_NOT_FOUND);
         } catch (BookingRuleBroken $broken) {

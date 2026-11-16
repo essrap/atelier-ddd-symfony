@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Shared;
 
 use App\Booking\Application\Command\OpenBookingCalendar;
+use App\Booking\Application\Command\OpenBookingCalendarHandler;
 use App\Booking\Domain\BookingCalendars;
 use App\Payment\Domain\DepositId;
 use App\Payment\Domain\DepositRefusalReason;
@@ -28,7 +29,7 @@ final class ContainerWiringTest extends KernelTestCase
     {
         $listing = ListingId::fromString(self::DRILL);
 
-        self::getContainer()->get(OpenBookingCalendar::class)($listing);
+        self::getContainer()->get(OpenBookingCalendarHandler::class)(new OpenBookingCalendar($listing));
 
         self::assertTrue(self::getContainer()->get(BookingCalendars::class)->get($listing)->listingId->equals($listing));
     }
