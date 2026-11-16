@@ -39,6 +39,12 @@ services:
     App\Listing\Application\Query\AvailableListingsHandler:
         tags: [{ name: messenger.message_handler, bus: query.bus }]
 
+    # Episode 24 (ADR 0018): the schedule projector listens to two events on the event bus, one method each.
+    App\Booking\Infrastructure\Projection\ListingScheduleProjector:
+        tags:
+            - { name: messenger.message_handler, bus: event.bus, method: whenSlotBooked }
+            - { name: messenger.message_handler, bus: event.bus, method: whenBookingCancelled }
+
     # Episode 16: each port of a domain is bound to its adapter here, explicitly (ADR 0010).
     # Autowiring guesses only while an interface has a single implementation; these lines say it.
     # Episode 18: the aggregates live in the database; the in-memory versions stay for the unit tests.

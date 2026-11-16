@@ -1,6 +1,9 @@
 doctrine:
     dbal:
         url: '%env(resolve:DATABASE_URL)%'
+        # Episode 24 (ADR 0018): read models are tables of plain SQL, outside the ORM mapping;
+        # the schema validation and the migration diff leave them alone.
+        schema_filter: ~^(?!listing_schedule_entry$)~
 
         profiling_collect_backtrace: '%kernel.debug%'
     orm:
