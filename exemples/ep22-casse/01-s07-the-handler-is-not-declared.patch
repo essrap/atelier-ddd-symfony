@@ -1,0 +1,13 @@
+diff --git a/projet/config/services.yaml b/projet/config/services.yaml
+index 072b133..e0e10b7 100644
+--- a/projet/config/services.yaml
++++ b/projet/config/services.yaml
+@@ -23,8 +23,6 @@ services:
+ 
+     # Episode 22 (ADR 0016): each command handler, on the command bus. No attribute in the application:
+     # Messenger reads the command it handles from the type of the argument of __invoke.
+-    App\Booking\Application\Command\BookSlotHandler:
+-        tags: [{ name: messenger.message_handler, bus: command.bus }]
+     App\Booking\Application\Command\OpenBookingCalendarHandler:
+         tags: [{ name: messenger.message_handler, bus: command.bus }]
+     App\Listing\Application\Command\PublishListingHandler:
