@@ -1,0 +1,12 @@
+diff --git a/projet/config/services.yaml b/projet/config/services.yaml
+index 68bcc56..9e4e7ac 100644
+--- a/projet/config/services.yaml
++++ b/projet/config/services.yaml
+@@ -45,7 +45,6 @@ services:
+     App\Booking\Infrastructure\Projection\ListingScheduleProjector:
+         tags:
+             - { name: messenger.message_handler, bus: event.bus, method: whenSlotBooked }
+-            - { name: messenger.message_handler, bus: event.bus, method: whenBookingCancelled }
+ 
+     # Episode 16: each port of a domain is bound to its adapter here, explicitly (ADR 0010).
+     # Autowiring guesses only while an interface has a single implementation; these lines say it.
