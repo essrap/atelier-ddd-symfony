@@ -33,5 +33,13 @@ services:
     App\Payment\Domain\DepositHolder: '@App\Payment\Infrastructure\GatewayDepositHolder'
     App\Shared\Domain\DomainEventPublisher: '@App\Shared\Infrastructure\InMemoryDomainEventPublisher'
 
+    # Episode 22 (ADR 0016): the Messenger buses, behind our ports.
+    App\Shared\Application\CommandBus: '@App\Shared\Infrastructure\Messenger\MessengerCommandBus'
+    App\Shared\Application\QueryBus: '@App\Shared\Infrastructure\Messenger\MessengerQueryBus'
+    App\Shared\Infrastructure\Messenger\MessengerCommandBus:
+        arguments: ['@command.bus']
+    App\Shared\Infrastructure\Messenger\MessengerQueryBus:
+        arguments: ['@query.bus']
+
     # The simulated payment provider (episode 10): outside src/, so declared by hand.
     Simulator\PaymentGateway\Gateway: ~
